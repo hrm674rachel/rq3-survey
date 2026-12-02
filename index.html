@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>RQ3 Predicting Organizational Outcomes</title>
+<style>
+  :root {
+    --ink: #1f2a33; --muted: #5d6b76; --line: #d9e0e5; --bg: #f5f7f8;
+    --card: #fff; --accent: #1f6f78; --accent-soft: #e3f0f1; --warn: #b3412e;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 20px 16px 48px; }
+  header.top { margin-bottom: 14px; }
+  .eyebrow { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+  h1 { font-size: 22px; margin: 4px 0 2px; line-height: 1.3; }
+  .sub { color: var(--muted); margin: 0; }
+  .progress { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin: 14px 0 18px; }
+  .progress > div { height: 100%; width: 0; background: var(--accent); transition: width .25s; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px 18px; }
+  .card h2 { font-size: 19px; margin: 0 0 10px; }
+  .card p { margin: 0 0 12px; }
+  .note { background: var(--accent-soft); border-radius: 8px; padding: 12px 14px; margin: 0 0 16px; font-size: 15px; }
+  .legend { font-size: 14px; color: var(--muted); margin-bottom: 8px; }
+  ul.info { padding-left: 20px; margin: 0 0 12px; }
+  ul.info li { margin-bottom: 6px; }
+  fieldset { border: 0; border-top: 1px solid var(--line); margin: 0; padding: 16px 0; }
+  fieldset:first-of-type { border-top: 0; }
+  fieldset.missing legend { color: var(--warn); }
+  fieldset.missing .opts { outline: 2px solid var(--warn); outline-offset: 4px; border-radius: 8px; }
+  legend { padding: 0; font-weight: 500; margin-bottom: 10px; }
+  legend .num { color: var(--muted); font-weight: 600; margin-right: 6px; }
+  .opts { display: grid; gap: 6px; }
+  .opts.five { grid-template-columns: repeat(5, 1fr); }
+  .opts.days { grid-template-columns: repeat(8, 1fr); }
+  .opts label { position: relative; display: block; }
+  .opts input { position: absolute; opacity: 0; inset: 0; margin: 0; }
+  .opts span { display: flex; align-items: center; justify-content: center; min-height: 46px;
+    border: 1px solid var(--line); border-radius: 8px; background: #fff; font-weight: 600; cursor: pointer; user-select: none; }
+  .opts input:focus-visible + span { outline: 3px solid #9cc9cd; }
+  .opts input:checked + span { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .opts input:disabled + span { opacity: .35; cursor: not-allowed; }
+  .anchors { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .nav { display: flex; gap: 10px; margin-top: 18px; }
+  button { font: inherit; border-radius: 10px; padding: 13px 18px; cursor: pointer; border: 1px solid var(--accent); }
+  .primary { background: var(--accent); color: #fff; flex: 1; font-weight: 600; }
+  .secondary { background: #fff; color: var(--accent); }
+  button:disabled { opacity: .5; cursor: wait; }
+  .error { color: var(--warn); font-size: 15px; margin-top: 12px; min-height: 1em; }
+  .hidden { display: none; }
+  .center { text-align: center; padding: 36px 18px; }
+  .center .big { font-size: 22px; font-weight: 600; margin-bottom: 8px; }
+  @media (max-width: 420px) {
+    .opts.days { grid-template-columns: repeat(4, 1fr); }
+    .card { padding: 18px 14px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <div class="eyebrow">RQ3 · Predicting Organizational Outcomes</div>
+    <h1>居家工作比例與工作安排適配度，何者更重要？</h1>
+    <p class="sub">Work-from-home intensity and work arrangement fit</p>
+  </header>
+  <div class="progress" aria-hidden="true"><div id="bar"></div></div>
+
+  <!-- Page 0: information & consent -->
+  <section class="card page" id="p-consent">
+    <h2>研究說明與同意 · Information and consent</h2>
+    <p>這是 HRM674 課程的小組期末報告問卷，想了解居家工作的比例和工作安排適配度，與工作滿意度和工作壓力的關係。</p>
+    <ul class="info">
+      <li>共 23 題，約需 5 分鐘。</li>
+      <li>問卷完全匿名：不會詢問姓名、學號、Email 或電話，只記錄作答內容、作答時間和系統自動產生的匿名編號。</li>
+      <li>資料只用於課堂報告的統計分析。</li>
+      <li>參與完全自願，按下最後的「送出」之前，隨時可以關閉頁面退出，資料不會被儲存。</li>
+    </ul>
+    <p class="sub">This anonymous survey is part of an HRM674 course project. It has 23 questions and takes about 5 minutes. No names or contact details are collected. Participation is voluntary, and nothing is saved unless you press Submit at the end.</p>
+    <div class="nav">
+      <button class="secondary" type="button" id="decline">不同意 · Decline</button>
+      <button class="primary" type="button" id="agree">我同意，開始作答 · I agree</button>
+    </div>
+  </section>
+
+  <form id="survey" novalidate>
+    <section class="card page hidden" id="p-wfh" data-step="1">
+      <h2>Part 1 · Your work schedule</h2>
+      <div id="wfh-items"></div>
+    </section>
+
+    <section class="card page hidden" id="p-fit" data-step="2">
+      <h2>Part 2 · Work arrangement</h2>
+      <p class="note">Work arrangement refers to where you work (e.g., how many days a week you work at home versus the office/workplace) and the scheduling of your work location (i.e., when you work at each location).</p>
+      <div class="legend">1 = Strongly disagree · 5 = Strongly agree</div>
+      <div id="fit-items"></div>
+    </section>
+
+    <section class="card page hidden" id="p-sat" data-step="3">
+      <h2>Part 3 · Your job</h2>
+      <div class="legend">1 = Strongly disagree · 5 = Strongly agree</div>
+      <div id="sat-items"></div>
+    </section>
+
+    <section class="card page hidden" id="p-stress" data-step="4">
+      <h2>Part 4 · Work stress</h2>
+      <div class="legend">1 = Strongly disagree · 5 = Strongly agree</div>
+      <div id="stress-items"></div>
+    </section>
+
+    <div class="nav hidden" id="nav">
+      <button class="secondary" type="button" id="back">上一頁 · Back</button>
+      <button class="primary" type="button" id="next">下一頁 · Next</button>
+    </div>
+    <div class="error" id="error" role="alert"></div>
+  </form>
+
+  <section class="card page hidden center" id="p-thanks">
+    <div class="big">感謝您的作答！</div>
+    <p>Thank you for your participation. You may now close this page.</p>
+  </section>
+
+  <section class="card page hidden center" id="p-declined">
+    <div class="big">感謝您的閱讀</div>
+    <p>您選擇不參與，沒有任何資料被記錄。<br>You chose not to participate. No data has been recorded.</p>
+  </section>
+</main>
+
+<script>
+(function () {
+  // Paste the Apps Script web app URL (ending in /exec) here.
+  var SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwzLhCJC7LI5f0dJejcGNWXiN0EFM8ymcOCOprhlbJ-Q6YzvamwQlKclcyWns7ygz0YSg/exec';
+
+  var LIKERT = [
+    ['fit-items', [
+      ['F1', 'My current work arrangement is not really me'],
+      ['F2', 'This work arrangement is not really what I would like to be doing'],
+      ['F3', 'All things considered this work arrangement suits me'],
+      ['F4', 'I feel that my goals and needs are met in this work arrangement'],
+      ['F5', 'I find my current work arrangement motivating'],
+      ['F6', 'I am sure there must be another work arrangement for which I am better suited'],
+      ['F7', 'My work arrangement accommodates my needs (e.g., disability, family, etc.)'],
+      ['F8', 'In terms of the way I want to combine work and private life, this work arrangement suits me well'],
+      ['F9', 'In terms of the way I want to separate work and private life, this work arrangement suits me well']
+    ]],
+    ['sat-items', [
+      ['S1', 'All in all, I am satisfied with my job'],
+      ['S2', "In general, I don't like my job"],
+      ['S3', 'In general, I like working here']
+    ]],
+    ['stress-items', [
+      ['T1', 'I have a lot of work and fear that I have very little time to do it'],
+      ['T2', 'I feel so burdened that even a day without work seems bad'],
+      ['T3', 'I feel that I never take a leave.'],
+      ['T4', 'Many people at my office are tired of the company demand.'],
+      ['T5', 'My job makes me nervous.'],
+      ['T6', 'The effect of my job on me is too high.'],
+      ['T7', 'Many a times, my job becomes a big burden.'],
+      ['T8', 'Sometimes when I think about my job I get a tight feeling in my chest.'],
+      ['T9', 'I feel bad when I take a leave.']
+    ]]
+  ];
+  var WFH = [
+    ['W1', 'How many days per week do you usually work?', 1, 7],
+    ['W2', 'Of those days, how many do you usually work from home?', 0, 7]
+  ];
+  var PAGES = ['p-wfh', 'p-fit', 'p-sat', 'p-stress'];
+  var PAGE_ITEMS = [['W1', 'W2'], [], [], []];
+  var ALL_ITEMS = ['W1', 'W2'];
+
+  function el(tag, attrs, text) {
+    var n = document.createElement(tag);
+    if (attrs) for (var k in attrs) n.setAttribute(k, attrs[k]);
+    if (text != null) n.textContent = text;
+    return n;
+  }
+
+  function buildItem(container, name, num, text, values, cls, anchors) {
+    var fs = el('fieldset', { id: 'fs-' + name });
+    var lg = el('legend');
+    lg.appendChild(el('span', { 'class': 'num' }, num + '.'));
+    lg.appendChild(document.createTextNode(text));
+    fs.appendChild(lg);
+    var opts = el('div', { 'class': 'opts ' + cls });
+    values.forEach(function (v) {
+      var lab = el('label');
+      var inp = el('input', { type: 'radio', name: name, value: String(v), 'aria-label': text + ': ' + v });
+      lab.appendChild(inp);
+      lab.appendChild(el('span', null, String(v)));
+      opts.appendChild(lab);
+    });
+    fs.appendChild(opts);
+    if (anchors) {
+      var a = el('div', { 'class': 'anchors' });
+      a.appendChild(el('span', null, 'Strongly disagree'));
+      a.appendChild(el('span', null, 'Strongly agree'));
+      fs.appendChild(a);
+    }
+    container.appendChild(fs);
+  }
+
+  function range(a, b) { var r = []; for (var i = a; i <= b; i++) r.push(i); return r; }
+
+  // Build questions
+  var n = 1;
+  var wfhBox = document.getElementById('wfh-items');
+  WFH.forEach(function (q) { buildItem(wfhBox, q[0], n++, q[1], range(q[2], q[3]), 'days', false); });
+  LIKERT.forEach(function (group, gi) {
+    var box = document.getElementById(group[0]);
+    group[1].forEach(function (q) {
+      buildItem(box, q[0], n++, q[1], range(1, 5), 'five', true);
+      PAGE_ITEMS[gi + 1].push(q[0]);
+      ALL_ITEMS.push(q[0]);
+    });
+  });
+
+  var form = document.getElementById('survey');
+  var errorBox = document.getElementById('error');
+  var bar = document.getElementById('bar');
+  var nextBtn = document.getElementById('next');
+  var backBtn = document.getElementById('back');
+  var current = -1, startedAt = null, submitting = false, done = false;
+
+  function value(name) {
+    var c = form.querySelector('input[name="' + name + '"]:checked');
+    return c ? parseInt(c.value, 10) : null;
+  }
+
+  // Days at home cannot exceed days worked.
+  function syncWfh() {
+    var w1 = value('W1');
+    form.querySelectorAll('input[name="W2"]').forEach(function (inp) {
+      var off = w1 != null && parseInt(inp.value, 10) > w1;
+      inp.disabled = off;
+      if (off && inp.checked) inp.checked = false;
+    });
+  }
+  form.addEventListener('change', function (e) {
+    if (e.target.name === 'W1') syncWfh();
+    var fs = document.getElementById('fs-' + e.target.name);
+    if (fs) fs.classList.remove('missing');
+    errorBox.textContent = '';
+  });
+
+  function show(id) {
+    document.querySelectorAll('.page').forEach(function (p) { p.classList.add('hidden'); });
+    document.getElementById(id).classList.remove('hidden');
+    window.scrollTo(0, 0);
+  }
+
+  function goTo(i) {
+    current = i;
+    show(PAGES[i]);
+    document.getElementById('nav').classList.remove('hidden');
+    backBtn.classList.toggle('hidden', i === 0);
+    nextBtn.textContent = i === PAGES.length - 1 ? '送出 · Submit' : '下一頁 · Next';
+    bar.style.width = (i / PAGES.length * 100) + '%';
+    errorBox.textContent = '';
+  }
+
+  function checkPage(i) {
+    var missing = PAGE_ITEMS[i].filter(function (nm) { return value(nm) == null; });
+    PAGE_ITEMS[i].forEach(function (nm) {
+      document.getElementById('fs-' + nm).classList.toggle('missing', missing.indexOf(nm) !== -1);
+    });
+    if (missing.length) {
+      errorBox.textContent = '還有 ' + missing.length + ' 題未作答，請完成標示紅框的題目。 · Please answer all questions on this page.';
+      document.getElementById('fs-' + missing[0]).scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return false;
+    }
+    return true;
+  }
+
+  function newId() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    var b = new Uint8Array(16);
+    crypto.getRandomValues(b);
+    return Array.prototype.map.call(b, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+  }
+  var responseId = newId();
+
+  function submit() {
+    if (submitting || done) return;
+    submitting = true;
+    nextBtn.disabled = backBtn.disabled = true;
+    nextBtn.textContent = '送出中… · Submitting…';
+    var payload = { id: responseId, consent: true, startedAt: startedAt };
+    ALL_ITEMS.forEach(function (nm) { payload[nm] = value(nm); });
+    // text/plain keeps this a simple request, so no CORS preflight is needed.
+    fetch(SCRIPT_URL, { method: 'POST', body: JSON.stringify(payload), redirect: 'follow' })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (!res || res.ok !== true) throw new Error('rejected');
+        done = true;
+        bar.style.width = '100%';
+        document.getElementById('nav').classList.add('hidden');
+        show('p-thanks');
+      })
+      .catch(function () {
+        submitting = false;
+        nextBtn.disabled = backBtn.disabled = false;
+        nextBtn.textContent = '重新送出 · Try again';
+        errorBox.textContent = '送出失敗，請檢查網路後再按一次「重新送出」。 · Submission failed. Please check your connection and try again.';
+      });
+  }
+
+  document.getElementById('agree').addEventListener('click', function () {
+    startedAt = Date.now();
+    goTo(0);
+  });
+  document.getElementById('decline').addEventListener('click', function () { show('p-declined'); });
+  backBtn.addEventListener('click', function () { if (current > 0) goTo(current - 1); });
+  nextBtn.addEventListener('click', function () {
+    if (!checkPage(current)) return;
+    if (current < PAGES.length - 1) goTo(current + 1); else submit();
+  });
+  form.addEventListener('submit', function (e) { e.preventDefault(); });
+})();
+</script>
+</body>
+</html>
